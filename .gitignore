@@ -1,0 +1,25 @@
+# Build
+target/
+node_modules/
+dist/
+.angular/
+
+# Secrets
+.env
+*.tfvars
+kubeconfig*
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Local only
+.claude/settings.local.json
+docs/learning/
+docs/superpowers/
