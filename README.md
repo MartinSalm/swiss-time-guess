@@ -2,7 +2,36 @@
 
 A daily guessing game: recognise a place in Switzerland from an aerial photo taken in 1946.
 
-> **Status:** planning. Nothing is built yet.
+> **Status:** playable locally, with 10 places to find. Not online yet.
+
+## Run it locally
+
+Needs Docker.
+
+```bash
+docker compose --profile app up -d --build
+```
+
+Then open http://localhost:8000. The first start takes a few minutes: it downloads 60 photos from swisstopo, only once.
+
+There is one place per day. To try another one right away (this erases the local games):
+
+```bash
+./scripts/replay.sh
+```
+
+Challenges are scheduled 7 days ahead. After that, run the first command again to schedule more.
+
+For development, with Java 21 and Node 26:
+
+```bash
+docker compose up -d postgres
+(cd backend && SPRING_PROFILES_ACTIVE=import-photos ./mvnw spring-boot:run)        # once
+(cd backend && SPRING_PROFILES_ACTIVE=schedule-challenges ./mvnw spring-boot:run)  # once
+(cd backend && ./mvnw spring-boot:run)
+(cd frontend && npm ci && npm start)                                               # http://localhost:4200
+(cd backend && ./mvnw verify)                                                      # tests, need Docker
+```
 
 ## The game
 
@@ -21,7 +50,7 @@ Guesses come from a fixed list of about 150 known places (cities, lakes, resorts
 
 - One daily challenge, the same for everyone
 - Six tries, with a later photo, a distance and a direction after each wrong guess
-- About 150 places with autocomplete
+- About 150 places with autocomplete, 10 of which have photos and can be the answer
 - A leaderboard without user accounts
 - A result to share that doesn't reveal the answer
 
@@ -56,11 +85,19 @@ This leads to three rules:
 |---|---|---|
 | Frontend | Angular | Deployment |
 | API: guesses, distances, leaderboard | Spring Boot | Deployment with several replicas |
-| Database | PostgreSQL with Flyway | StatefulSet with persistent storage |
+| Database, including the photos | PostgreSQL with Flyway | StatefulSet with persistent storage |
 | Daily challenge | Scheduled job | CronJob |
 | Photo import from swisstopo | One-off job | Job |
 
-The answer stays on the server until the game is over.
+The answer stays on the server until the game is over, and so do the photos not revealed yet.
+
+Choices made with Kubernetes in mind:
+
+- **The API keeps no state.** Games live in PostgreSQL, so any replica can answer any request.
+- **Photos are stored in PostgreSQL** (about 250 kB each). Files would need a volume shared by all replicas, or a storage service.
+- **One backend image, three uses.** `SPRING_PROFILES_ACTIVE` selects the API (no profile), `import-photos` or `schedule-challenges`. Both jobs can run again safely, and exit with an error code when they fail.
+- **Configuration comes from environment variables**: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
+- **Containers run without root**, and the API has separate liveness and readiness endpoints under `/actuator/health`.
 
 ### Why Kubernetes
 
@@ -68,7 +105,7 @@ A game this small doesn't need it. Docker Compose on one server would be enough,
 
 ## Plan
 
-- [ ] **1. Playable game, locally**: places, photo import, guesses, daily challenge, leaderboard
+- [x] **1. Playable game, locally**: places, photo import, guesses, daily challenge, leaderboard
 - [ ] **2. Local Kubernetes** with [kind](https://kind.sigs.k8s.io): deployments, health probes, configuration, secrets, ingress, updates without interruption
 - [ ] **3. Online**: a small server created with Terraform, HTTPS, deployment from CI
 - [ ] **4. Operations**: GitOps with Argo CD, monitoring with Prometheus and Grafana, backups with a restore test
@@ -79,7 +116,7 @@ Steps 1 and 2 are free and need no account.
 ## Open questions
 
 - [ ] Does a similar game already exist? A quick search found Swiss quizzes and map games, but not this one.
-- [ ] The list of about 150 places, with the best framing and years for each
-- [ ] How to keep the leaderboard fair without accounts
+- [ ] Which places to add to the 10 that have photos, with the best framing and years for each
+- [ ] How to keep the leaderboard fair without accounts: today, a private window is enough to play again
 - [ ] Languages: French, German, Italian, English
 - [ ] Final name and domain
