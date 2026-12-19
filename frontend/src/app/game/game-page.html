@@ -1,0 +1,64 @@
+@if (errorMessage(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (game(); as currentGame) {
+  <div class="board">
+    <app-photo-viewer [game]="currentGame" />
+
+    <div class="panel">
+      @if (currentGame.answer; as answer) {
+        <section class="outcome">
+          @if (currentGame.status === 'WON') {
+            <h2>{{ answer.name }}</h2>
+            <p>
+              Found in {{ currentGame.guesses.length }} of {{ currentGame.maxAttempts }} tries. Use
+              the years to see how it changed.
+            </p>
+          } @else {
+            <h2>It was {{ answer.name }}</h2>
+            <p>Use the years to see how it changed. A new place tomorrow.</p>
+          }
+          <button type="button" (click)="share(currentGame)">
+            {{ copied() ? 'Copied' : 'Copy result' }}
+          </button>
+        </section>
+      } @else {
+        <p class="attempt">
+          Try {{ currentGame.guesses.length + 1 }} of {{ currentGame.maxAttempts }}
+        </p>
+        <app-place-input
+          [places]="guessablePlaces()"
+          [disabled]="busy()"
+          (guessed)="guess(currentGame, $event)"
+        />
+      }
+
+      <app-guess-list [guesses]="currentGame.guesses" />
+
+      @if (currentGame.status === 'WON' && !currentGame.nickname) {
+        <form class="score" (submit)="publishScore($event, currentGame, nickname.value)">
+          <label for="nickname">Name on the leaderboard</label>
+          <div>
+            <input #nickname id="nickname" type="text" required maxlength="20" pattern=".*\S.*" />
+            <button type="submit" class="primary" [disabled]="busy()">Add</button>
+          </div>
+        </form>
+      }
+      @if (currentGame.status !== 'IN_PROGRESS') {
+        <app-leaderboard [entries]="leaderboard()" />
+      }
+    </div>
+  </div>
+} @else if (!loading()) {
+  <section class="intro">
+    <h2>Where in Switzerland was this photo taken in 1946?</h2>
+    <p>
+      You have six tries. After each wrong guess, you get the distance and direction to the answer,
+      and a later photo of the same place.
+    </p>
+    <button class="primary" type="button" [disabled]="busy()" (click)="start()">
+      Show today's photo
+    </button>
+  </section>
+}

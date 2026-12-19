@@ -1,0 +1,112 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { catchError, firstValueFrom, of, throwError } from 'rxjs';
+import { Game, GameApi, LeaderboardEntry, Place } from './game-api';
+import { GuessList } from './guess-list';
+import { Leaderboard } from './leaderboard';
+import { PhotoViewer } from './photo-viewer';
+import { PlaceInput } from './place-input';
+import { findSavedGameId, saveGame } from './saved-game';
+import { shareText } from './share-text';
+
+@Component({
+  selector: 'app-game-page',
+  imports: [PhotoViewer, PlaceInput, GuessList, Leaderboard],
+  templateUrl: './game-page.html',
+  styleUrl: './game-page.scss',
+})
+export class GamePage implements OnInit {
+  private readonly api = inject(GameApi);
+
+  protected readonly loading = signal(true);
+  protected readonly busy = signal(false);
+  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly copied = signal(false);
+  protected readonly game = signal<Game | null>(null);
+  protected readonly leaderboard = signal<LeaderboardEntry[]>([]);
+  private readonly places = signal<Place[]>([]);
+
+  protected readonly guessablePlaces = computed(() => {
+    const guessedIds = new Set(this.game()?.guesses.map((guess) => guess.place.id));
+    return this.places().filter((place) => !guessedIds.has(place.id));
+  });
+
+  async ngOnInit(): Promise<void> {
+    await this.run(async () => {
+      const [{ date }, places] = await Promise.all([
+        firstValueFrom(this.api.today()),
+        firstValueFrom(this.api.places()),
+      ]);
+      this.places.set(places);
+      const savedGameId = findSavedGameId(date);
+      if (savedGameId) {
+        await this.showGame(await this.findGame(savedGameId));
+      }
+    });
+    this.loading.set(false);
+  }
+
+  protected async start(): Promise<void> {
+    await this.run(async () => {
+      const game = await firstValueFrom(this.api.start());
+      saveGame({ gameId: game.id, challengeDate: game.challengeDate });
+      await this.showGame(game);
+    });
+  }
+
+  protected async guess(game: Game, place: Place): Promise<void> {
+    await this.run(async () =>
+      this.showGame(await firstValueFrom(this.api.guess(game.id, place.id))),
+    );
+  }
+
+  protected async publishScore(event: Event, game: Game, nickname: string): Promise<void> {
+    event.preventDefault();
+    await this.run(async () =>
+      this.showGame(await firstValueFrom(this.api.publishScore(game.id, nickname))),
+    );
+  }
+
+  protected async share(game: Game): Promise<void> {
+    await navigator.clipboard.writeText(shareText(game, location.origin));
+    this.copied.set(true);
+  }
+
+  private async showGame(game: Game | null): Promise<void> {
+    this.game.set(game);
+    if (game && game.status !== 'IN_PROGRESS') {
+      this.leaderboard.set(await firstValueFrom(this.api.leaderboard(game.challengeDate)));
+    }
+  }
+
+  private findGame(gameId: string): Promise<Game | null> {
+    return firstValueFrom(
+      this.api
+        .find(gameId)
+        .pipe(
+          catchError((error: HttpErrorResponse) =>
+            error.status === 404 ? of(null) : throwError(() => error),
+          ),
+        ),
+    );
+  }
+
+  private async run(action: () => Promise<void>): Promise<void> {
+    this.busy.set(true);
+    this.errorMessage.set(null);
+    try {
+      await action();
+    } catch (error) {
+      this.errorMessage.set(describeError(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}
+
+function describeError(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.status === 503) {
+    return "Today's photo is not ready yet. Try again later.";
+  }
+  return 'Something went wrong. Reload the page to continue.';
+}
