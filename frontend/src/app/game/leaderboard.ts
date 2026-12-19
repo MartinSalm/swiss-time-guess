@@ -1,0 +1,76 @@
+import { Component, input } from '@angular/core';
+import { LeaderboardEntry } from './game-api';
+
+@Component({
+  selector: 'app-leaderboard',
+  template: `
+    <h2>Today's leaderboard</h2>
+    @if (entries().length === 0) {
+      <p>No scores yet.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Player</th>
+            <th scope="col" class="number">Tries</th>
+            <th scope="col" class="number">Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of entries(); track $index) {
+            <tr>
+              <td>{{ entry.nickname }}</td>
+              <td class="number">{{ entry.attempts }}</td>
+              <td class="number">{{ formatDuration(entry.durationSeconds) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  `,
+  styles: `
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 400;
+      text-align: left;
+    }
+
+    td {
+      padding: 6px 0;
+      border-top: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+
+    .number {
+      padding-left: 16px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+  `,
+})
+export class Leaderboard {
+  readonly entries = input.required<LeaderboardEntry[]>();
+
+  protected formatDuration(totalSeconds: number): string {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  }
+}
