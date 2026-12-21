@@ -17,3 +17,12 @@ spec:
           image: swiss-time-guess-frontend:0.1.0
           ports:
             - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 5
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
