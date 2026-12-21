@@ -25,11 +25,10 @@ spec:
       containers:
         - name: backend
           image: swiss-time-guess-backend:0.1.0
+          envFrom:
+            - configMapRef:
+                name: database
           env:
-            - name: DB_URL
-              value: jdbc:postgresql://postgres:5432/timeguess
-            - name: DB_USERNAME
-              value: timeguess
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
