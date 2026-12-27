@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: swiss-time-guess-backend:0.1.0
+          image: swiss-time-guess-backend
           envFrom:
             - configMapRef:
                 name: database
@@ -54,6 +54,11 @@ spec:
               port: 8080
             periodSeconds: 10
             failureThreshold: 3
+          resources:
+            requests:
+              memory: 384Mi
+            limits:
+              memory: 768Mi
           lifecycle:
             preStop:
               sleep:

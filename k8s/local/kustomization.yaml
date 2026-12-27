@@ -1,0 +1,9 @@
+# kind on the PC: images copied in with `kind load`, entry point from cloud-provider-kind.
+resources:
+  - ../base
+  - gateway.yaml
+images:
+  - name: swiss-time-guess-backend
+    newTag: 0.1.0
+  - name: swiss-time-guess-frontend
+    newTag: 0.1.0

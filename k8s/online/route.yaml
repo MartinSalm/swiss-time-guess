@@ -1,0 +1,40 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: swiss-time-guess
+spec:
+  parentRefs:
+    - name: portfolio
+      namespace: gateway
+      sectionName: https-swiss-time-guess
+  hostnames:
+    - swiss-time-guess.5-222-213-199.sslip.io
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/
+      backendRefs:
+        - name: backend
+          port: 8080
+    - backendRefs:
+        - name: frontend
+          port: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: redirect-to-https
+spec:
+  parentRefs:
+    - name: portfolio
+      namespace: gateway
+      sectionName: http
+  hostnames:
+    - swiss-time-guess.5-222-213-199.sslip.io
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
