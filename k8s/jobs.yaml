@@ -1,0 +1,52 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: import-photos
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: import-photos
+          image: swiss-time-guess-backend:0.1.0
+          envFrom:
+            - configMapRef:
+                name: database
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: import-photos
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: schedule-challenges
+spec:
+  schedule: "0 1 * * *"
+  timeZone: Europe/Zurich
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: schedule-challenges
+              image: swiss-time-guess-backend:0.1.0
+              envFrom:
+                - configMapRef:
+                    name: database
+              env:
+                - name: SPRING_PROFILES_ACTIVE
+                  value: schedule-challenges
+                - name: DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres
+                      key: password

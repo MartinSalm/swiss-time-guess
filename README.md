@@ -2,7 +2,7 @@
 
 A daily guessing game: recognise a place in Switzerland from an aerial photo taken in 1946.
 
-> **Status:** playable locally, with 10 places to find. Not online yet.
+> **Status:** playable locally, with Docker Compose or on a local Kubernetes cluster, with 10 places to find. Not online yet.
 
 ## Run it locally
 
@@ -32,6 +32,37 @@ docker compose up -d postgres
 (cd frontend && npm ci && npm start)                                               # http://localhost:4200
 (cd backend && ./mvnw verify)                                                      # tests, need Docker
 ```
+
+## Run it on a local Kubernetes cluster
+
+Needs Docker, [kind](https://kind.sigs.k8s.io) and `kubectl`. The manifests are in [k8s/](k8s/).
+
+```bash
+# Cluster, and cloud-provider-kind for the Gateway API entry point (it controls Docker, like kind itself)
+kind create cluster --name swiss-time-guess
+VERSION="$(basename "$(curl -s -L -o /dev/null -w '%{url_effective}' https://github.com/kubernetes-sigs/cloud-provider-kind/releases/latest)")"
+docker run -d --name cloud-provider-kind --restart unless-stopped --network host \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  registry.k8s.io/cloud-provider-kind/cloud-controller-manager:${VERSION}
+
+# Images: the cluster doesn't see the images on the PC, so they are copied into it
+docker build -t swiss-time-guess-backend:0.1.0 backend
+docker build -t swiss-time-guess-frontend:0.1.0 frontend
+kind load docker-image swiss-time-guess-backend:0.1.0 swiss-time-guess-frontend:0.1.0 --name swiss-time-guess
+
+# Database password: created by a command, never written in a file
+kubectl create secret generic postgres --from-literal=password="$(openssl rand -base64 24)"
+
+# Everything else: database, API, frontend, jobs, entry point
+kubectl apply -f k8s/
+kubectl wait --for=condition=Complete job/import-photos --timeout=10m
+kubectl create job first-run --from=cronjob/schedule-challenges
+
+# The address to open in the browser
+echo "http://127.0.0.1:$(docker port "$(docker ps -q --filter name=kindccm-gw)" 80 | head -1 | cut -d: -f2)"
+```
+
+On the first start, the API and the photo import fail a few times until PostgreSQL is ready, then succeed on their own: Kubernetes has no `depends_on`, it retries. Use `127.0.0.1`, not `localhost`. The `schedule-challenges` CronJob then runs every night at 01:00, Swiss time. `kind delete cluster --name swiss-time-guess` removes everything, data included.
 
 ## The game
 
@@ -83,6 +114,7 @@ This leads to three rules:
 
 | Part | Technology | On Kubernetes |
 |---|---|---|
+| Entry point | Gateway API, with cloud-provider-kind on kind | Gateway and HTTPRoute |
 | Frontend | Angular | Deployment |
 | API: guesses, distances, leaderboard | Spring Boot | Deployment with several replicas |
 | Database, including the photos | PostgreSQL with Flyway | StatefulSet with persistent storage |
@@ -106,7 +138,7 @@ A game this small doesn't need it. Docker Compose on one server would be enough,
 ## Plan
 
 - [x] **1. Playable game, locally**: places, photo import, guesses, daily challenge, leaderboard
-- [ ] **2. Local Kubernetes** with [kind](https://kind.sigs.k8s.io): deployments, health probes, configuration, secrets, ingress, updates without interruption
+- [x] **2. Local Kubernetes** with [kind](https://kind.sigs.k8s.io): deployments, health probes, configuration, secrets, an entry point with the Gateway API, updates without interruption
 - [ ] **3. Online**: a small server created with Terraform, HTTPS, deployment from CI
 - [ ] **4. Operations**: GitOps with Argo CD, monitoring with Prometheus and Grafana, backups with a restore test
 - [ ] **5. Azure** (optional): the same application on AKS, created and destroyed with Terraform
