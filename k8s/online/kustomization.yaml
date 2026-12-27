@@ -1,0 +1,22 @@
+# The shared portfolio server (MartinSalm/portfolio-infra), which creates the namespace.
+# CI replaces newTag with the commit SHA before applying.
+namespace: swiss-time-guess
+resources:
+  - ../base
+  - route.yaml
+images:
+  - name: swiss-time-guess-backend
+    newName: ghcr.io/martinsalm/swiss-time-guess-backend
+    newTag: latest
+  - name: swiss-time-guess-frontend
+    newName: ghcr.io/martinsalm/swiss-time-guess-frontend
+    newTag: latest
+patches:
+  # A smaller server than the PC: 2 copies still keep the game up during an update.
+  - target:
+      kind: Deployment
+      name: backend
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
