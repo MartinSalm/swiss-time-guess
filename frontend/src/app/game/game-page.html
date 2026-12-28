@@ -1,5 +1,5 @@
-@if (errorMessage(); as message) {
-  <p class="error" role="alert">{{ message }}</p>
+@if (errorKey(); as key) {
+  <p class="error" role="alert">{{ key | translate }}</p>
 }
 
 @if (game(); as currentGame) {
@@ -12,20 +12,25 @@
           @if (currentGame.status === 'WON') {
             <h2>{{ answer.name }}</h2>
             <p>
-              Found in {{ currentGame.guesses.length }} of {{ currentGame.maxAttempts }} tries. Use
-              the years to see how it changed.
+              {{
+                'game.won'
+                  | translate: { tries: currentGame.guesses.length, max: currentGame.maxAttempts }
+              }}
             </p>
           } @else {
-            <h2>It was {{ answer.name }}</h2>
-            <p>Use the years to see how it changed. A new place tomorrow.</p>
+            <h2>{{ 'game.lostTitle' | translate: { place: answer.name } }}</h2>
+            <p>{{ 'game.lost' | translate }}</p>
           }
           <button type="button" (click)="share(currentGame)">
-            {{ copied() ? 'Copied' : 'Copy result' }}
+            {{ (copied() ? 'game.copied' : 'game.copy') | translate }}
           </button>
         </section>
       } @else {
         <p class="attempt">
-          Try {{ currentGame.guesses.length + 1 }} of {{ currentGame.maxAttempts }}
+          {{
+            'game.attempt'
+              | translate: { current: currentGame.guesses.length + 1, max: currentGame.maxAttempts }
+          }}
         </p>
         <app-place-input
           [places]="guessablePlaces()"
@@ -38,10 +43,12 @@
 
       @if (currentGame.status === 'WON' && !currentGame.nickname) {
         <form class="score" (submit)="publishScore($event, currentGame, nickname.value)">
-          <label for="nickname">Name on the leaderboard</label>
+          <label for="nickname">{{ 'game.nickname' | translate }}</label>
           <div>
             <input #nickname id="nickname" type="text" required maxlength="20" pattern=".*\S.*" />
-            <button type="submit" class="primary" [disabled]="busy()">Add</button>
+            <button type="submit" class="primary" [disabled]="busy()">
+              {{ 'game.add' | translate }}
+            </button>
           </div>
         </form>
       }
@@ -50,13 +57,10 @@
   </div>
 } @else if (!loading()) {
   <section class="intro">
-    <h2>Where in Switzerland was this photo taken in 1946?</h2>
-    <p>
-      You have six tries. After each wrong guess, you get the distance and direction to the answer,
-      and a later photo of the same place.
-    </p>
+    <h2>{{ 'intro.title' | translate }}</h2>
+    <p>{{ 'intro.text' | translate }}</p>
     <button class="primary" type="button" [disabled]="busy()" (click)="start()">
-      Show today's photo
+      {{ 'intro.start' | translate }}
     </button>
     <app-leaderboard class="intro-leaderboard" [entries]="leaderboard()" />
   </section>

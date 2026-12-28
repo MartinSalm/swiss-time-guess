@@ -1,4 +1,6 @@
 import { Component, input } from '@angular/core';
+import { TranslatePipe } from '../i18n/translate.pipe';
+import { TranslationKey } from '../i18n/translations';
 import { Direction, Guess } from './game-api';
 
 const ARROWS: Record<Direction, string> = {
@@ -14,17 +16,18 @@ const ARROWS: Record<Direction, string> = {
 
 @Component({
   selector: 'app-guess-list',
+  imports: [TranslatePipe],
   template: `
-    <ol aria-label="Your guesses" aria-live="polite">
+    <ol [attr.aria-label]="'guesses.label' | translate" aria-live="polite">
       @for (guess of guesses(); track guess.place.id) {
         <li [class.correct]="guess.correct">
           <span class="name">{{ guess.place.name }}</span>
           @if (guess.direction; as direction) {
             <span class="distance">{{ guess.distanceKm }} km</span>
             <span class="arrow" aria-hidden="true">{{ arrows[direction] }}</span>
-            <span class="visually-hidden">{{ describe(direction) }}</span>
+            <span class="visually-hidden">{{ directionKey(direction) | translate }}</span>
           } @else {
-            <span>Found</span>
+            <span>{{ 'guesses.found' | translate }}</span>
           }
         </li>
       }
@@ -71,7 +74,7 @@ export class GuessList {
 
   protected readonly arrows = ARROWS;
 
-  protected describe(direction: Direction): string {
-    return `to the ${direction.toLowerCase().replace('_', '-')}`;
+  protected directionKey(direction: Direction): TranslationKey {
+    return `directions.${direction}`;
   }
 }

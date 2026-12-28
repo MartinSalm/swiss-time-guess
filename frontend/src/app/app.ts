@@ -1,18 +1,21 @@
 import { Component } from '@angular/core';
 import { GamePage } from './game/game-page';
+import { LanguageSelect } from './i18n/language-select';
+import { TranslatePipe } from './i18n/translate.pipe';
 
 @Component({
   selector: 'app-root',
-  imports: [GamePage],
+  imports: [GamePage, LanguageSelect, TranslatePipe],
   template: `
     <header>
       <h1>Swiss Time Guess</h1>
+      <app-language-select />
     </header>
     <main>
       <app-game-page />
     </main>
     <footer>
-      Aerial photos:
+      {{ 'footer.photos' | translate }}
       <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener"
         >Bundesamt für Landestopografie swisstopo</a
       >
@@ -29,6 +32,10 @@ import { GamePage } from './game/game-page';
     }
 
     header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
       padding: 16px 0 12px;
     }
 

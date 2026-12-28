@@ -1,20 +1,22 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { TranslatePipe } from '../i18n/translate.pipe';
 import { Place } from './game-api';
 
 const MAX_SUGGESTIONS = 8;
 
 @Component({
   selector: 'app-place-input',
+  imports: [TranslatePipe],
   template: `
     <form (submit)="submit($event)">
-      <label class="visually-hidden" for="place">Which place is it?</label>
+      <label class="visually-hidden" for="place">{{ 'place.question' | translate }}</label>
       <div class="field">
         <input
           id="place"
           type="text"
           role="combobox"
           autocomplete="off"
-          placeholder="Which place is it?"
+          [placeholder]="'place.question' | translate"
           aria-controls="place-suggestions"
           aria-autocomplete="list"
           [attr.aria-expanded]="suggestions().length > 0"
@@ -41,7 +43,7 @@ const MAX_SUGGESTIONS = 8;
         </ul>
       </div>
       <button class="primary" type="submit" [disabled]="!selectedPlace() || disabled()">
-        Guess
+        {{ 'place.guess' | translate }}
       </button>
     </form>
   `,
