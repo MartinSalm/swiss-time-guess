@@ -1,5 +1,5 @@
 # The shared portfolio server (MartinSalm/portfolio-infra), which creates the namespace.
-# CI replaces newTag with the commit SHA before applying.
+# Deployed by Argo CD from this folder on main. CI writes the new image tag (the commit SHA) after each build.
 namespace: swiss-time-guess
 resources:
   - ../base
@@ -7,10 +7,10 @@ resources:
 images:
   - name: swiss-time-guess-backend
     newName: ghcr.io/martinsalm/swiss-time-guess-backend
-    newTag: latest
+    newTag: 3f2b3a882c4257f4a83dfef7d2ad95db59909459
   - name: swiss-time-guess-frontend
     newName: ghcr.io/martinsalm/swiss-time-guess-frontend
-    newTag: latest
+    newTag: 3f2b3a882c4257f4a83dfef7d2ad95db59909459
 patches:
   # A smaller server than the PC: 2 copies still keep the game up during an update.
   - target:

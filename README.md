@@ -67,9 +67,9 @@ On the first start, the API and the photo import fail a few times until PostgreS
 
 ## Online
 
-The game runs in the namespace `swiss-time-guess` of a shared k3s server, made with Terraform in [portfolio-infra](https://github.com/MartinSalm/portfolio-infra). That repository also holds the HTTPS entry point and the account CI deploys with.
+The game runs in the namespace `swiss-time-guess` of a shared k3s server, made with Terraform in [portfolio-infra](https://github.com/MartinSalm/portfolio-infra). That repository also holds the HTTPS entry point and Argo CD, which deploys the game.
 
-Every merge to `main` builds the images for ARM, publishes them on GHCR, and applies [k8s/online](k8s/online) through an SSH tunnel to the Kubernetes API. The CI's key and account can deploy in this namespace only. Its secrets are in the GitHub environment `production`.
+Every merge to `main` builds the images for ARM, publishes them on GHCR, and commits their tag in [k8s/online](k8s/online). [Argo CD](https://argo-cd.readthedocs.io), running in the cluster, watches that folder on `main` and applies what changed within 3 minutes. It also undoes changes made by hand: to change production, change Git. CI has no access to the cluster.
 
 Once: the database password before the first deploy, then the photo import and the first challenges after it.
 
@@ -157,7 +157,7 @@ A game this small doesn't need it. Docker Compose on one server would be enough,
 - [x] **1. Playable game, locally**: places, photo import, guesses, daily challenge, leaderboard
 - [x] **2. Local Kubernetes** with [kind](https://kind.sigs.k8s.io): deployments, health probes, configuration, secrets, an entry point with the Gateway API, updates without interruption
 - [x] **3. Online**: a small server created with Terraform, HTTPS, deployment from CI. The server is shared with my other sites: [portfolio-infra](https://github.com/MartinSalm/portfolio-infra)
-- [ ] **4. Operations**: GitOps with Argo CD, monitoring with Prometheus and Grafana, backups with a restore test
+- [ ] **4. Operations**: GitOps with Argo CD. Monitoring later, once several sites share the server. No backups: the two jobs rebuild the photos and challenges, and only the day's leaderboard would be lost
 - [ ] **5. Azure** (optional): the same application on AKS, created and destroyed with Terraform
 
 Steps 1 and 2 are free and need no account.
