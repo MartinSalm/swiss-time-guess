@@ -2,7 +2,7 @@
 
 A daily guessing game: recognise a place in Switzerland from an aerial photo taken in 1946.
 
-> **Status:** online at https://swiss-time-guess.5-222-213-199.sslip.io, with 10 places to find. Also runs locally, with Docker Compose or on a local Kubernetes cluster.
+> **Status:** online at https://swiss-time-guess.5-222-213-199.sslip.io, with 32 places to find. Also runs locally, with Docker Compose or on a local Kubernetes cluster.
 
 ## Run it locally
 
@@ -12,7 +12,7 @@ Needs Docker.
 docker compose --profile app up -d --build
 ```
 
-Then open http://localhost:8000. The first start takes a few minutes: it downloads 60 photos from swisstopo, only once.
+Then open http://localhost:8000. The first start takes a few minutes: it downloads 192 photos from swisstopo, only once.
 
 There is one place per day. To try another one right away (this erases the local games):
 
@@ -79,6 +79,14 @@ kubectl --context portfolio -n swiss-time-guess create job import-photos --from=
 kubectl --context portfolio -n swiss-time-guess create job first-run --from=cronjob/schedule-challenges
 ```
 
+After a deploy that adds places, import their photos with a new job name: a place is never the answer before its photos are in.
+
+```bash
+kubectl --context portfolio -n swiss-time-guess create job import-photos-$(date +%Y%m%d) --from=cronjob/import-photos
+```
+
+When every place has been the answer once, the least recently used one comes back: the game never runs out.
+
 The address uses [sslip.io](https://sslip.io), which answers with the IP written in the name: free, no DNS to manage, until the game has its own domain.
 
 ## The game
@@ -98,7 +106,7 @@ Guesses come from a fixed list of about 150 known places (cities, lakes, resorts
 
 - One daily challenge, the same for everyone
 - Six tries, with a later photo, a distance and a direction after each wrong guess
-- About 150 places with autocomplete, 10 of which have photos and can be the answer
+- About 150 places with autocomplete, 32 of which have photos and can be the answer
 - A leaderboard without user accounts
 - A result to share that doesn't reveal the answer
 
@@ -165,7 +173,7 @@ Steps 1 and 2 are free and need no account.
 ## Open questions
 
 - [ ] Does a similar game already exist? A quick search found Swiss quizzes and map games, but not this one.
-- [ ] Which places to add to the 10 that have photos, with the best framing and years for each
+- [ ] Which places to add to the 32 that have photos, with the best framing and years for each
 - [ ] How to keep the leaderboard fair without accounts: today, a private window is enough to play again
 - [ ] Languages: French, German, Italian, English
 - [ ] Final name and domain
