@@ -2,7 +2,7 @@
 
 A daily guessing game: recognise a place in Switzerland from an aerial photo taken in 1946.
 
-> **Status:** online at https://swiss-time-guess.5-222-213-199.sslip.io, with 10 places to find. Also runs locally, with Docker Compose or on a local Kubernetes cluster.
+> **Status:** online at https://swiss-time-guess.5-222-213-199.sslip.io, with 32 places to find. Also runs locally, with Docker Compose or on a local Kubernetes cluster.
 
 ## Run it locally
 
@@ -12,7 +12,7 @@ Needs Docker.
 docker compose --profile app up -d --build
 ```
 
-Then open http://localhost:8000. The first start takes a few minutes: it downloads 60 photos from swisstopo, only once.
+Then open http://localhost:8000. The first start takes a few minutes: it downloads 192 photos from swisstopo, only once.
 
 There is one place per day. To try another one right away (this erases the local games):
 
@@ -69,7 +69,7 @@ On the first start, the API and the photo import fail a few times until PostgreS
 
 The game runs in the namespace `swiss-time-guess` of a shared k3s server, made with Terraform in [portfolio-infra](https://github.com/MartinSalm/portfolio-infra). That repository also holds the HTTPS entry point and Argo CD, which deploys the game.
 
-Every merge to `main` builds the images for ARM, publishes them on GHCR, and commits their tag in [k8s/online](k8s/online). [Argo CD](https://argo-cd.readthedocs.io), running in the cluster, watches that folder on `main` and applies what changed within 3 minutes. It also undoes changes made by hand: to change production, change Git. CI has no access to the cluster.
+Every merge to `main` builds the images for ARM, publishes them on GHCR, and commits their tag in [k8s/online](k8s/online). [Argo CD](https://argo-cd.readthedocs.io), running in the cluster, watches that folder on `main` and applies what changed: a merge is online about 10 minutes later. It also undoes changes made by hand: to change production, change Git. CI has no access to the cluster.
 
 Once: the database password before the first deploy, then the photo import and the first challenges after it.
 
@@ -78,6 +78,14 @@ kubectl --context portfolio -n swiss-time-guess create secret generic postgres -
 kubectl --context portfolio -n swiss-time-guess create job import-photos --from=cronjob/import-photos
 kubectl --context portfolio -n swiss-time-guess create job first-run --from=cronjob/schedule-challenges
 ```
+
+After a deploy that adds places, import their photos with a new job name: a place is never the answer before its photos are in.
+
+```bash
+kubectl --context portfolio -n swiss-time-guess create job import-photos-$(date +%Y%m%d) --from=cronjob/import-photos
+```
+
+When every place has been the answer once, the least recently used one comes back: the game never runs out.
 
 The address uses [sslip.io](https://sslip.io), which answers with the IP written in the name: free, no DNS to manage, until the game has its own domain.
 
@@ -98,7 +106,7 @@ Guesses come from a fixed list of about 150 known places (cities, lakes, resorts
 
 - One daily challenge, the same for everyone
 - Six tries, with a later photo, a distance and a direction after each wrong guess
-- About 150 places with autocomplete, 10 of which have photos and can be the answer
+- About 150 places with autocomplete, 32 of which have photos and can be the answer
 - A leaderboard without user accounts
 - A result to share that doesn't reveal the answer
 
@@ -165,7 +173,7 @@ Steps 1 and 2 are free and need no account.
 ## Open questions
 
 - [ ] Does a similar game already exist? A quick search found Swiss quizzes and map games, but not this one.
-- [ ] Which places to add to the 10 that have photos, with the best framing and years for each
+- [ ] Which places to add to the 32 that have photos, with the best framing and years for each
 - [ ] How to keep the leaderboard fair without accounts: today, a private window is enough to play again
 - [ ] Languages: French, German, Italian, English
 - [ ] Final name and domain

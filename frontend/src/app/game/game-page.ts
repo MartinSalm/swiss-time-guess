@@ -42,6 +42,9 @@ export class GamePage implements OnInit {
       if (savedGameId) {
         await this.showGame(await this.findGame(savedGameId));
       }
+      if (!this.game()) {
+        this.leaderboard.set(await firstValueFrom(this.api.leaderboard(date)));
+      }
     });
     this.loading.set(false);
   }
@@ -74,7 +77,7 @@ export class GamePage implements OnInit {
 
   private async showGame(game: Game | null): Promise<void> {
     this.game.set(game);
-    if (game && game.status !== 'IN_PROGRESS') {
+    if (game) {
       this.leaderboard.set(await firstValueFrom(this.api.leaderboard(game.challengeDate)));
     }
   }
