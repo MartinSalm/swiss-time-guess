@@ -84,55 +84,26 @@ jobs:
             ghcr.io/martinsalm/swiss-time-guess-${{ matrix.image }}:latest
           labels: org.opencontainers.image.source=https://github.com/MartinSalm/swiss-time-guess
 
-  deploy:
-    name: Deploy to production
+  release:
+    name: Release to production
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: publish
     runs-on: ubuntu-latest
-    environment: production
-    timeout-minutes: 15
     concurrency:
-      group: deploy-production
+      group: release-production
       cancel-in-progress: false
+    # Argo CD deploys whatever k8s/online on main says. Commits pushed with GITHUB_TOKEN don't start CI again.
     permissions:
-      contents: read
-    env:
-      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-      SITE_ADDRESS: swiss-time-guess.5-222-213-199.sslip.io
+      contents: write
     steps:
       - uses: actions/checkout@v7
-      - name: Install kubectl
-        env:
-          KUBECTL_VERSION: v1.37.4
-        run: |
-          curl -fsSLo kubectl "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl"
-          echo "$(curl -fsSL "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl.sha256")  kubectl" | sha256sum --check
-          sudo install -m 755 kubectl /usr/local/bin/kubectl
-      - name: Open a tunnel to the Kubernetes API
-        env:
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-        run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -f -N -o ExitOnForwardFailure=yes -L 6443:127.0.0.1:6443 "tunnel@$DEPLOY_HOST"
-      - name: Configure kubectl
-        env:
-          KUBE_CA_CERT: ${{ secrets.KUBE_CA_CERT }}
-          KUBE_TOKEN: ${{ secrets.KUBE_TOKEN }}
-        run: |
-          printf '%s\n' "$KUBE_CA_CERT" > "$RUNNER_TEMP/ca.crt"
-          kubectl config set-cluster portfolio --server=https://127.0.0.1:6443 --certificate-authority="$RUNNER_TEMP/ca.crt" --embed-certs
-          kubectl config set-credentials deployer --token="$KUBE_TOKEN"
-          kubectl config set-context portfolio --cluster=portfolio --user=deployer --namespace=swiss-time-guess
-          kubectl config use-context portfolio
-      - name: Deploy
+        with:
+          ref: main
+      - name: Point production at this commit's images
         run: |
           sed -i "s/newTag: .*/newTag: $GITHUB_SHA/" k8s/online/kustomization.yaml
-          kubectl apply -k k8s/online
-          kubectl rollout status deployment/backend --timeout=5m
-          kubectl rollout status deployment/frontend --timeout=2m
-      - name: Check health over HTTPS
-        run: curl --fail --silent --show-error --connect-timeout 5 --max-time 15 --retry 10 --retry-delay 6 --retry-all-errors "https://$SITE_ADDRESS/api/places"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: deploy ${GITHUB_SHA::7} to production"
+          git pull --rebase
+          git push
