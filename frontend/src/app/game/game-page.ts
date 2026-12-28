@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { catchError, firstValueFrom, of, throwError } from 'rxjs';
 import { Game, GameApi, LeaderboardEntry, Place } from './game-api';
+import { TranslatePipe } from '../i18n/translate.pipe';
+import { TranslationKey } from '../i18n/translations';
 import { GuessList } from './guess-list';
 import { Leaderboard } from './leaderboard';
 import { PhotoViewer } from './photo-viewer';
@@ -11,7 +13,7 @@ import { shareText } from './share-text';
 
 @Component({
   selector: 'app-game-page',
-  imports: [PhotoViewer, PlaceInput, GuessList, Leaderboard],
+  imports: [PhotoViewer, PlaceInput, GuessList, Leaderboard, TranslatePipe],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
 })
@@ -20,7 +22,7 @@ export class GamePage implements OnInit {
 
   protected readonly loading = signal(true);
   protected readonly busy = signal(false);
-  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly errorKey = signal<TranslationKey | null>(null);
   protected readonly copied = signal(false);
   protected readonly game = signal<Game | null>(null);
   protected readonly leaderboard = signal<LeaderboardEntry[]>([]);
@@ -96,20 +98,20 @@ export class GamePage implements OnInit {
 
   private async run(action: () => Promise<void>): Promise<void> {
     this.busy.set(true);
-    this.errorMessage.set(null);
+    this.errorKey.set(null);
     try {
       await action();
     } catch (error) {
-      this.errorMessage.set(describeError(error));
+      this.errorKey.set(describeError(error));
     } finally {
       this.busy.set(false);
     }
   }
 }
 
-function describeError(error: unknown): string {
+function describeError(error: unknown): TranslationKey {
   if (error instanceof HttpErrorResponse && error.status === 503) {
-    return "Today's photo is not ready yet. Try again later.";
+    return 'errors.notReady';
   }
-  return 'Something went wrong. Reload the page to continue.';
+  return 'errors.generic';
 }

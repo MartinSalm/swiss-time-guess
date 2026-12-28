@@ -1,19 +1,21 @@
 import { Component, input } from '@angular/core';
+import { TranslatePipe } from '../i18n/translate.pipe';
 import { LeaderboardEntry } from './game-api';
 
 @Component({
   selector: 'app-leaderboard',
+  imports: [TranslatePipe],
   template: `
-    <h2>Today's leaderboard</h2>
+    <h2>{{ 'leaderboard.title' | translate }}</h2>
     @if (entries().length === 0) {
-      <p>No scores yet.</p>
+      <p>{{ 'leaderboard.empty' | translate }}</p>
     } @else {
       <table>
         <thead>
           <tr>
-            <th scope="col">Player</th>
-            <th scope="col" class="number">Tries</th>
-            <th scope="col" class="number">Time</th>
+            <th scope="col">{{ 'leaderboard.player' | translate }}</th>
+            <th scope="col" class="number">{{ 'leaderboard.tries' | translate }}</th>
+            <th scope="col" class="number">{{ 'leaderboard.time' | translate }}</th>
           </tr>
         </thead>
         <tbody>

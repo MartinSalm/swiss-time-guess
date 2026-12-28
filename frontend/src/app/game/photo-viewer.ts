@@ -1,18 +1,25 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
+import { TranslatePipe } from '../i18n/translate.pipe';
 import { Game, photoUrl } from './game-api';
 
 @Component({
   selector: 'app-photo-viewer',
+  imports: [TranslatePipe],
   template: `
-    <img [src]="url()" [alt]="'Aerial photo, ' + selectedYear()" width="1024" height="1024" />
-    <div class="years" role="group" aria-label="Year of the photo">
+    <img
+      [src]="url()"
+      [alt]="'photo.alt' | translate: { year: selectedYear() }"
+      width="1024"
+      height="1024"
+    />
+    <div class="years" role="group" [attr.aria-label]="'photo.years' | translate">
       @for (position of positions(); track position) {
         @let year = game().photoYears[position - 1];
         <button
           type="button"
           [disabled]="!year"
           [attr.aria-pressed]="position === selectedPosition()"
-          [attr.aria-label]="year ? null : 'Photo ' + position + ', not revealed yet'"
+          [attr.aria-label]="year ? null : ('photo.hidden' | translate: { position: position })"
           (click)="selectedPosition.set(position)"
         >
           {{ year ?? '?' }}

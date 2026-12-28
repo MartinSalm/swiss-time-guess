@@ -79,10 +79,10 @@ kubectl --context portfolio -n swiss-time-guess create job import-photos --from=
 kubectl --context portfolio -n swiss-time-guess create job first-run --from=cronjob/schedule-challenges
 ```
 
-After a deploy that adds places, import their photos with a new job name: a place is never the answer before its photos are in.
+After a deploy that adds places, and once Argo CD shows the new version, import their photos with a new job name. A place is never the answer before its photos are in.
 
 ```bash
-kubectl --context portfolio -n swiss-time-guess create job import-photos-$(date +%Y%m%d) --from=cronjob/import-photos
+kubectl --context portfolio -n swiss-time-guess create job import-photos-$(date +%Y%m%d-%H%M) --from=cronjob/import-photos
 ```
 
 When every place has been the answer once, the least recently used one comes back: the game never runs out.
@@ -175,5 +175,5 @@ Steps 1 and 2 are free and need no account.
 - [ ] Does a similar game already exist? A quick search found Swiss quizzes and map games, but not this one.
 - [ ] Which places to add to the 32 that have photos, with the best framing and years for each
 - [ ] How to keep the leaderboard fair without accounts: today, a private window is enough to play again
-- [ ] Languages: French, German, Italian, English
+- [x] Languages: French, German, Italian, English (place names stay in their local language)
 - [ ] Final name and domain
