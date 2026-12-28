@@ -69,7 +69,7 @@ On the first start, the API and the photo import fail a few times until PostgreS
 
 The game runs in the namespace `swiss-time-guess` of a shared k3s server, made with Terraform in [portfolio-infra](https://github.com/MartinSalm/portfolio-infra). That repository also holds the HTTPS entry point and Argo CD, which deploys the game.
 
-Every merge to `main` builds the images for ARM, publishes them on GHCR, and commits their tag in [k8s/online](k8s/online). [Argo CD](https://argo-cd.readthedocs.io), running in the cluster, watches that folder on `main` and applies what changed within 3 minutes. It also undoes changes made by hand: to change production, change Git. CI has no access to the cluster.
+Every merge to `main` builds the images for ARM, publishes them on GHCR, and commits their tag in [k8s/online](k8s/online). [Argo CD](https://argo-cd.readthedocs.io), running in the cluster, watches that folder on `main` and applies what changed: a merge is online about 10 minutes later. It also undoes changes made by hand: to change production, change Git. CI has no access to the cluster.
 
 Once: the database password before the first deploy, then the photo import and the first challenges after it.
 
