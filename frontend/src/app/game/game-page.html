@@ -45,9 +45,7 @@
           </div>
         </form>
       }
-      @if (currentGame.status !== 'IN_PROGRESS') {
-        <app-leaderboard [entries]="leaderboard()" />
-      }
+      <app-leaderboard [entries]="leaderboard()" />
     </div>
   </div>
 } @else if (!loading()) {
@@ -60,5 +58,6 @@
     <button class="primary" type="button" [disabled]="busy()" (click)="start()">
       Show today's photo
     </button>
+    <app-leaderboard class="intro-leaderboard" [entries]="leaderboard()" />
   </section>
 }
