@@ -141,7 +141,7 @@ This leads to three rules:
 |---|---|---|
 | Entry point | Gateway API: cloud-provider-kind on kind, Traefik on the server | Gateway and HTTPRoute |
 | Frontend | Angular | Deployment |
-| API: guesses, distances, leaderboard | Spring Boot | Deployment with several replicas |
+| API: guesses, distances, leaderboard | Spring Boot | Deployment: 3 replicas locally, 1 online to save memory on the shared server |
 | Database, including the photos | PostgreSQL with Flyway | StatefulSet with persistent storage |
 | Daily challenge | Scheduled job | CronJob |
 | Photo import from swisstopo | One-off job, started by hand | CronJob that never runs on its own |
