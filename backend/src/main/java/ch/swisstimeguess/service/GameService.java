@@ -6,7 +6,6 @@ import ch.swisstimeguess.exception.GameRuleException;
 import ch.swisstimeguess.exception.PhotoNotAvailableException;
 import ch.swisstimeguess.exception.UnknownPlaceException;
 import ch.swisstimeguess.model.Game;
-import ch.swisstimeguess.model.GameStatus;
 import ch.swisstimeguess.model.Place;
 import ch.swisstimeguess.repository.ChallengeRepository;
 import ch.swisstimeguess.repository.GameRepository;
@@ -70,8 +69,8 @@ public class GameService {
 	@Transactional
 	public Game publishScore(UUID gameId, String nickname) {
 		Game game = findForUpdate(gameId);
-		if (game.status() != GameStatus.WON) {
-			throw new GameRuleException("Only a won game enters the leaderboard");
+		if (!game.isOver()) {
+			throw new GameRuleException("Only a finished game enters the leaderboard");
 		}
 		if (game.nickname() != null) {
 			throw new GameRuleException("The score is already published");

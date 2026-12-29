@@ -41,7 +41,7 @@
 
       <app-guess-list [guesses]="currentGame.guesses" />
 
-      @if (currentGame.status === 'WON' && !currentGame.nickname) {
+      @if (currentGame.answer && !currentGame.nickname) {
         <form class="score" (submit)="publishScore($event, currentGame, nickname.value)">
           <label for="nickname">{{ 'game.nickname' | translate }}</label>
           <div>

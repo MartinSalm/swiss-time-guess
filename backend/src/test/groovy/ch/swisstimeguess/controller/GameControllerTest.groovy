@@ -146,6 +146,21 @@ class GameControllerTest extends IntegrationSpecification {
         leaderboard[0].attempts == 2
     }
 
+    def "a lost game enters the leaderboard with its closest guess"() {
+        given:
+        Map game = startGame()
+        WRONG_PLACES.each { placeName -> guess(game.id, placeName) }
+
+        when:
+        publishScore(game.id, "Peter")
+        List leaderboard = json(perform(get("/api/challenges/$TODAY/leaderboard"))) as List
+
+        then:
+        leaderboard.size() == 1
+        leaderboard[0].won == false
+        leaderboard[0].closestDistanceKm == 65
+    }
+
     def "an unfinished game does not enter the leaderboard"() {
         expect:
         publishScore(startGame().id, "Heidi").status == 409

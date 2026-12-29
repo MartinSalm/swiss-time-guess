@@ -53,7 +53,7 @@ export const de: Translations = {
     title: 'Rangliste des Tages',
     empty: 'Noch keine Ergebnisse.',
     player: 'Name',
-    tries: 'Versuche',
+    result: 'Ergebnis',
     time: 'Zeit',
   },
 };
