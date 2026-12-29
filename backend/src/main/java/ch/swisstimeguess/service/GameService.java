@@ -3,6 +3,7 @@ package ch.swisstimeguess.service;
 import ch.swisstimeguess.exception.ChallengeNotFoundException;
 import ch.swisstimeguess.exception.GameNotFoundException;
 import ch.swisstimeguess.exception.GameRuleException;
+import ch.swisstimeguess.exception.NicknameTakenException;
 import ch.swisstimeguess.exception.PhotoNotAvailableException;
 import ch.swisstimeguess.exception.UnknownPlaceException;
 import ch.swisstimeguess.model.Game;
@@ -75,7 +76,11 @@ public class GameService {
 		if (game.nickname() != null) {
 			throw new GameRuleException("The score is already published");
 		}
-		gameRepository.saveNickname(gameId, nickname.strip());
+		String strippedNickname = nickname.strip();
+		if (gameRepository.isNicknameTaken(game.challengeDate(), strippedNickname)) {
+			throw new NicknameTakenException(strippedNickname);
+		}
+		gameRepository.saveNickname(gameId, strippedNickname);
 		return find(gameId);
 	}
 

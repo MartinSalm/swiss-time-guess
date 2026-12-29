@@ -23,6 +23,7 @@ export const de: Translations = {
     add: 'Hinzufügen',
   },
   errors: {
+    nicknameTaken: 'Dieser Name steht schon in der heutigen Rangliste. Wähle einen anderen.',
     notReady: 'Das Foto des Tages ist noch nicht bereit. Versuche es später noch einmal.',
     generic: 'Etwas ist schiefgelaufen. Lade die Seite neu, um weiterzuspielen.',
   },
