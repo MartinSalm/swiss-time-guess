@@ -2,7 +2,7 @@
 
 A daily guessing game: recognise a place in Switzerland from an aerial photo taken in 1946.
 
-> **Status:** online at https://swiss-time-guess.5-222-213-199.sslip.io, with 52 places to find. Also runs locally, with Docker Compose or on a local Kubernetes cluster.
+> **Status:** online at https://helvetigames.ch/timeguess/, with 52 places to find. Also runs locally, with Docker Compose or on a local Kubernetes cluster.
 
 ## Run it locally
 
@@ -87,7 +87,7 @@ kubectl --context portfolio -n swiss-time-guess create job import-photos-$(date 
 
 When every place has been the answer once, the least recently used one comes back: the game never runs out.
 
-The address uses [sslip.io](https://sslip.io), which answers with the IP written in the name: free, no DNS to manage, until the game has its own domain.
+The game lives under a path of [helvetigames.ch](https://helvetigames.ch), the domain shared by my games: the route removes `/timeguess` before the request reaches the pods, and the frontend uses relative addresses (`<base href="./">`, `api/...`), so the same image also runs at the root locally. The domain's own routes (HTTPS redirect, home page) are in portfolio-infra. The first address, https://swiss-time-guess.5-222-213-199.sslip.io, still works during the switch.
 
 ## The game
 
@@ -176,4 +176,4 @@ Steps 1 and 2 are free and need no account.
 - [ ] Which places to add to the 52 that have photos, with the best framing and years for each
 - [ ] How to keep the leaderboard fair without accounts: a nickname enters each day once, but a private window is still enough to play again under another name
 - [x] Languages: French, German, Italian, English, place names included (Genf, Lac de Zurich, Lake Lucerne)
-- [ ] Final name and domain
+- [x] Domain: helvetigames.ch, one path per game

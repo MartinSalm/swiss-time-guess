@@ -84,7 +84,7 @@ export class GamePage implements OnInit {
   }
 
   protected async share(game: Game): Promise<void> {
-    await navigator.clipboard.writeText(shareText(game, location.origin));
+    await navigator.clipboard.writeText(shareText(game, document.baseURI));
     this.copied.set(true);
   }
 

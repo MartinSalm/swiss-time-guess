@@ -38,3 +38,56 @@ spec:
           requestRedirect:
             scheme: https
             statusCode: 301
+---
+# helvetigames.ch/timeguess/: the game lives under a path. The rewrites remove /timeguess before the request
+# reaches the pods, so the frontend and the API don't know their path.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: helvetigames
+spec:
+  parentRefs:
+    - name: portfolio
+      namespace: gateway
+      sectionName: https-helvetigames
+  hostnames:
+    - helvetigames.ch
+  rules:
+    # Without the final slash, the page's relative links would point outside /timeguess/.
+    - matches:
+        - path:
+            type: Exact
+            value: /timeguess
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /timeguess/
+            statusCode: 301
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /timeguess/api/
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /api/
+      backendRefs:
+        - name: backend
+          port: 8080
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /timeguess/
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      backendRefs:
+        - name: frontend
+          port: 8080
