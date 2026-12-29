@@ -30,7 +30,9 @@ export interface Game {
 
 export interface LeaderboardEntry {
   nickname: string;
+  won: boolean;
   attempts: number;
+  closestDistanceKm: number;
   durationSeconds: number;
 }
 

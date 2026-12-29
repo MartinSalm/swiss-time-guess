@@ -53,7 +53,7 @@ export const fr: Translations = {
     title: 'Classement du jour',
     empty: 'Aucun score pour le moment.',
     player: 'Joueur',
-    tries: 'Essais',
+    result: 'Résultat',
     time: 'Temps',
   },
 };

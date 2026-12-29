@@ -51,7 +51,7 @@ export const en = {
     title: "Today's leaderboard",
     empty: 'No scores yet.',
     player: 'Player',
-    tries: 'Tries',
+    result: 'Result',
     time: 'Time',
   },
 };

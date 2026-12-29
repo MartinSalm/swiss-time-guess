@@ -2,6 +2,8 @@ import { Component, input } from '@angular/core';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { LeaderboardEntry } from './game-api';
 
+const MAX_ATTEMPTS = 6;
+
 @Component({
   selector: 'app-leaderboard',
   imports: [TranslatePipe],
@@ -14,7 +16,7 @@ import { LeaderboardEntry } from './game-api';
         <thead>
           <tr>
             <th scope="col">{{ 'leaderboard.player' | translate }}</th>
-            <th scope="col" class="number">{{ 'leaderboard.tries' | translate }}</th>
+            <th scope="col" class="number">{{ 'leaderboard.result' | translate }}</th>
             <th scope="col" class="number">{{ 'leaderboard.time' | translate }}</th>
           </tr>
         </thead>
@@ -22,7 +24,11 @@ import { LeaderboardEntry } from './game-api';
           @for (entry of entries(); track $index) {
             <tr>
               <td>{{ entry.nickname }}</td>
-              <td class="number">{{ entry.attempts }}</td>
+              <td class="number">
+                {{
+                  entry.won ? entry.attempts + '/' + maxAttempts : entry.closestDistanceKm + ' km'
+                }}
+              </td>
               <td class="number">{{ formatDuration(entry.durationSeconds) }}</td>
             </tr>
           }
@@ -69,6 +75,8 @@ import { LeaderboardEntry } from './game-api';
 })
 export class Leaderboard {
   readonly entries = input.required<LeaderboardEntry[]>();
+
+  protected readonly maxAttempts = MAX_ATTEMPTS;
 
   protected formatDuration(totalSeconds: number): string {
     const minutes = Math.floor(totalSeconds / 60);
