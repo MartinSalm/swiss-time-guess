@@ -12,11 +12,13 @@ images:
     newName: ghcr.io/martinsalm/swiss-time-guess-frontend
     newTag: 5c4913c13fca4e83a4dbbf2b243e9ffb3574c9d5
 patches:
-  # A smaller server than the PC: 2 copies still keep the game up during an update.
+  # One copy saves ~180 MiB on the shared server. Updates still don't interrupt the game: the default rolling
+  # update starts the new copy and stops the old one only once the new one is ready. A crash means about a minute
+  # down while Kubernetes restarts it.
   - target:
       kind: Deployment
       name: backend
     patch: |-
       - op: replace
         path: /spec/replicas
-        value: 2
+        value: 1
