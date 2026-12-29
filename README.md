@@ -2,7 +2,7 @@
 
 A daily guessing game: recognise a place in Switzerland from an aerial photo taken in 1946.
 
-> **Status:** online at https://swiss-time-guess.5-222-213-199.sslip.io, with 32 places to find. Also runs locally, with Docker Compose or on a local Kubernetes cluster.
+> **Status:** online at https://swiss-time-guess.5-222-213-199.sslip.io, with 52 places to find. Also runs locally, with Docker Compose or on a local Kubernetes cluster.
 
 ## Run it locally
 
@@ -12,7 +12,7 @@ Needs Docker.
 docker compose --profile app up -d --build
 ```
 
-Then open http://localhost:8000. The first start takes a few minutes: it downloads 192 photos from swisstopo, only once.
+Then open http://localhost:8000. The first start takes a few minutes: it downloads 312 photos from swisstopo, only once.
 
 There is one place per day. To try another one right away (this erases the local games):
 
@@ -106,7 +106,7 @@ Guesses come from a fixed list of about 150 known places (cities, lakes, resorts
 
 - One daily challenge, the same for everyone
 - Six tries, with a later photo, a distance and a direction after each wrong guess
-- About 150 places with autocomplete, 32 of which have photos and can be the answer
+- About 150 places with autocomplete, 52 of which have photos and can be the answer
 - A leaderboard without user accounts
 - A result to share that doesn't reveal the answer
 
@@ -173,7 +173,7 @@ Steps 1 and 2 are free and need no account.
 ## Open questions
 
 - [ ] Does a similar game already exist? A quick search found Swiss quizzes and map games, but not this one.
-- [ ] Which places to add to the 32 that have photos, with the best framing and years for each
+- [ ] Which places to add to the 52 that have photos, with the best framing and years for each
 - [ ] How to keep the leaderboard fair without accounts: a nickname enters each day once, but a private window is still enough to play again under another name
 - [x] Languages: French, German, Italian, English, place names included (Genf, Lac de Zurich, Lake Lucerne)
 - [ ] Final name and domain
