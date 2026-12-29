@@ -7,10 +7,10 @@ resources:
 images:
   - name: swiss-time-guess-backend
     newName: ghcr.io/martinsalm/swiss-time-guess-backend
-    newTag: c5f7bbd08027d489f84587bc70be6527ebe0bc68
+    newTag: 5c4913c13fca4e83a4dbbf2b243e9ffb3574c9d5
   - name: swiss-time-guess-frontend
     newName: ghcr.io/martinsalm/swiss-time-guess-frontend
-    newTag: c5f7bbd08027d489f84587bc70be6527ebe0bc68
+    newTag: 5c4913c13fca4e83a4dbbf2b243e9ffb3574c9d5
 patches:
   # A smaller server than the PC: 2 copies still keep the game up during an update.
   - target:
