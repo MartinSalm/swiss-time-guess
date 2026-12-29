@@ -161,6 +161,19 @@ class GameControllerTest extends IntegrationSpecification {
         leaderboard[0].closestDistanceKm == 65
     }
 
+    def "a nickname enters the leaderboard once a day, whatever its case"() {
+        given:
+        Map firstGame = startGame()
+        guess(firstGame.id, "Lausanne")
+        publishScore(firstGame.id, "Heidi")
+        Map secondGame = json(perform(post("/api/games"))) as Map
+        guess(secondGame.id, "Lausanne")
+
+        expect:
+        publishScore(secondGame.id, " heidi ").status == 409
+        json(publishScore(secondGame.id, "Peter")).nickname == "Peter"
+    }
+
     def "an unfinished game does not enter the leaderboard"() {
         expect:
         publishScore(startGame().id, "Heidi").status == 409

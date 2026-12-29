@@ -69,7 +69,17 @@ export class GamePage implements OnInit {
   protected async publishScore(event: Event, game: Game, nickname: string): Promise<void> {
     event.preventDefault();
     await this.run(async () =>
-      this.showGame(await firstValueFrom(this.api.publishScore(game.id, nickname))),
+      this.showGame(
+        await firstValueFrom(
+          this.api
+            .publishScore(game.id, nickname)
+            .pipe(
+              catchError((error: HttpErrorResponse) =>
+                throwError(() => (error.status === 409 ? new NicknameTakenError() : error)),
+              ),
+            ),
+        ),
+      ),
     );
   }
 
@@ -110,7 +120,12 @@ export class GamePage implements OnInit {
   }
 }
 
+class NicknameTakenError extends Error {}
+
 function describeError(error: unknown): TranslationKey {
+  if (error instanceof NicknameTakenError) {
+    return 'errors.nicknameTaken';
+  }
   if (error instanceof HttpErrorResponse && error.status === 503) {
     return 'errors.notReady';
   }

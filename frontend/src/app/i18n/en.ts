@@ -21,6 +21,7 @@ export const en = {
     add: 'Add',
   },
   errors: {
+    nicknameTaken: "This name is already on today's leaderboard. Choose another one.",
     notReady: "Today's photo is not ready yet. Try again later.",
     generic: 'Something went wrong. Reload the page to continue.',
   },

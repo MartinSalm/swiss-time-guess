@@ -56,6 +56,12 @@ public class GameRepository {
 				gameId, attempt, placeId, Timestamp.from(guessedAt));
 	}
 
+	public boolean isNicknameTaken(LocalDate challengeDate, String nickname) {
+		return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+				"SELECT EXISTS (SELECT 1 FROM game WHERE challenge_date = ? AND LOWER(nickname) = LOWER(?))",
+				Boolean.class, challengeDate, nickname));
+	}
+
 	public void saveNickname(UUID gameId, String nickname) {
 		jdbcTemplate.update("UPDATE game SET nickname = ? WHERE id = ?", nickname, gameId);
 	}
