@@ -3,6 +3,7 @@ import { de } from './de';
 import { en } from './en';
 import { fr } from './fr';
 import { it } from './it';
+import { PLACE_NAMES } from './place-names';
 import { TranslationKey, TranslationParams, Translations } from './translations';
 
 export type Language = 'fr' | 'en' | 'de' | 'it';
@@ -48,6 +49,10 @@ export class TranslationService {
     return text.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
       name in params ? String(params[name]) : placeholder,
     );
+  }
+
+  placeName(localName: string): string {
+    return PLACE_NAMES[localName]?.[this.language()] ?? localName;
   }
 }
 

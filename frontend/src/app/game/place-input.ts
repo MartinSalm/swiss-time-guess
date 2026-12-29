@@ -1,12 +1,14 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { PlaceNamePipe } from '../i18n/place-name.pipe';
 import { TranslatePipe } from '../i18n/translate.pipe';
+import { TranslationService } from '../i18n/translation.service';
 import { Place } from './game-api';
 
 const MAX_SUGGESTIONS = 8;
 
 @Component({
   selector: 'app-place-input',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, PlaceNamePipe],
   template: `
     <form (submit)="submit($event)">
       <label class="visually-hidden" for="place">{{ 'place.question' | translate }}</label>
@@ -37,7 +39,7 @@ const MAX_SUGGESTIONS = 8;
               (mousedown)="$event.preventDefault()"
               (click)="choose(place)"
             >
-              {{ place.name }}
+              {{ place.name | placeName }}
             </li>
           }
         </ul>
@@ -91,12 +93,14 @@ export class PlaceInput {
   readonly disabled = input(false);
   readonly guessed = output<Place>();
 
+  private readonly translation = inject(TranslationService);
+
   protected readonly query = signal('');
   protected readonly open = signal(false);
   protected readonly activeIndex = signal(0);
 
   protected readonly selectedPlace = computed(() =>
-    this.places().find((place) => normalize(place.name) === normalize(this.query())),
+    this.places().find((place) => normalize(this.displayedName(place)) === normalize(this.query())),
   );
 
   protected readonly suggestions = computed(() => {
@@ -104,8 +108,11 @@ export class PlaceInput {
     if (!this.open() || !searchedText) {
       return [];
     }
-    const matches = this.places().filter((place) => normalize(place.name).includes(searchedText));
-    const startsWithText = (place: Place) => normalize(place.name).startsWith(searchedText);
+    const matches = this.places().filter((place) =>
+      normalize(this.displayedName(place)).includes(searchedText),
+    );
+    const startsWithText = (place: Place) =>
+      normalize(this.displayedName(place)).startsWith(searchedText);
     return [
       ...matches.filter(startsWithText),
       ...matches.filter((place) => !startsWithText(place)),
@@ -119,7 +126,7 @@ export class PlaceInput {
   }
 
   protected choose(place: Place): void {
-    this.query.set(place.name);
+    this.query.set(this.displayedName(place));
     this.open.set(false);
   }
 
@@ -145,6 +152,10 @@ export class PlaceInput {
         return;
     }
     event.preventDefault();
+  }
+
+  private displayedName(place: Place): string {
+    return this.translation.placeName(place.name);
   }
 
   protected submit(event: Event): void {
