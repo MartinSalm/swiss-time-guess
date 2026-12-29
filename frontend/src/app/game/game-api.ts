@@ -41,34 +41,34 @@ export class GameApi {
   private readonly http = inject(HttpClient);
 
   today(): Observable<{ date: string }> {
-    return this.http.get<{ date: string }>('/api/challenges/today');
+    return this.http.get<{ date: string }>('api/challenges/today');
   }
 
   places(): Observable<Place[]> {
-    return this.http.get<Place[]>('/api/places');
+    return this.http.get<Place[]>('api/places');
   }
 
   start(): Observable<Game> {
-    return this.http.post<Game>('/api/games', null);
+    return this.http.post<Game>('api/games', null);
   }
 
   find(gameId: string): Observable<Game> {
-    return this.http.get<Game>(`/api/games/${gameId}`);
+    return this.http.get<Game>(`api/games/${gameId}`);
   }
 
   guess(gameId: string, placeId: number): Observable<Game> {
-    return this.http.post<Game>(`/api/games/${gameId}/guesses`, { placeId });
+    return this.http.post<Game>(`api/games/${gameId}/guesses`, { placeId });
   }
 
   publishScore(gameId: string, nickname: string): Observable<Game> {
-    return this.http.put<Game>(`/api/games/${gameId}/score`, { nickname });
+    return this.http.put<Game>(`api/games/${gameId}/score`, { nickname });
   }
 
   leaderboard(challengeDate: string): Observable<LeaderboardEntry[]> {
-    return this.http.get<LeaderboardEntry[]>(`/api/challenges/${challengeDate}/leaderboard`);
+    return this.http.get<LeaderboardEntry[]>(`api/challenges/${challengeDate}/leaderboard`);
   }
 }
 
 export function photoUrl(gameId: string, position: number): string {
-  return `/api/games/${gameId}/photos/${position}`;
+  return `api/games/${gameId}/photos/${position}`;
 }
