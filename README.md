@@ -175,5 +175,5 @@ Steps 1 and 2 are free and need no account.
 - [ ] Does a similar game already exist? A quick search found Swiss quizzes and map games, but not this one.
 - [ ] Which places to add to the 32 that have photos, with the best framing and years for each
 - [ ] How to keep the leaderboard fair without accounts: today, a private window is enough to play again
-- [x] Languages: French, German, Italian, English (place names stay in their local language)
+- [x] Languages: French, German, Italian, English, place names included (Genf, Lac de Zurich, Lake Lucerne)
 - [ ] Final name and domain

@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { catchError, firstValueFrom, of, throwError } from 'rxjs';
 import { Game, GameApi, LeaderboardEntry, Place } from './game-api';
+import { PlaceNamePipe } from '../i18n/place-name.pipe';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { TranslationKey } from '../i18n/translations';
 import { GuessList } from './guess-list';
@@ -13,7 +14,7 @@ import { shareText } from './share-text';
 
 @Component({
   selector: 'app-game-page',
-  imports: [PhotoViewer, PlaceInput, GuessList, Leaderboard, TranslatePipe],
+  imports: [PhotoViewer, PlaceInput, GuessList, Leaderboard, TranslatePipe, PlaceNamePipe],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
 })

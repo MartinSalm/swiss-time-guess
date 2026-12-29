@@ -10,7 +10,7 @@
       @if (currentGame.answer; as answer) {
         <section class="outcome">
           @if (currentGame.status === 'WON') {
-            <h2>{{ answer.name }}</h2>
+            <h2>{{ answer.name | placeName }}</h2>
             <p>
               {{
                 'game.won'
@@ -18,7 +18,7 @@
               }}
             </p>
           } @else {
-            <h2>{{ 'game.lostTitle' | translate: { place: answer.name } }}</h2>
+            <h2>{{ 'game.lostTitle' | translate: { place: answer.name | placeName } }}</h2>
             <p>{{ 'game.lost' | translate }}</p>
           }
           <button type="button" (click)="share(currentGame)">
