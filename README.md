@@ -51,7 +51,7 @@ docker build -t swiss-time-guess-frontend:0.1.0 frontend
 kind load docker-image swiss-time-guess-backend:0.1.0 swiss-time-guess-frontend:0.1.0 --name swiss-time-guess
 
 # Database password: created by a command, never written in a file
-kubectl create secret generic postgres --from-literal=password="$(openssl rand -base64 24)"
+kubectl create secret generic database --from-literal=password="$(openssl rand -base64 24)"
 
 # Everything else: database, API, frontend, jobs, entry point
 kubectl apply -k k8s/local
@@ -71,10 +71,10 @@ The game runs in the namespace `swiss-time-guess` of a shared k3s server, made w
 
 Every merge to `main` builds the images for ARM, publishes them on GHCR, and commits their tag in [k8s/online](k8s/online). [Argo CD](https://argo-cd.readthedocs.io), running in the cluster, watches that folder on `main` and applies what changed: a merge is online about 10 minutes later. It also undoes changes made by hand: to change production, change Git. CI has no access to the cluster.
 
-Once: the database password before the first deploy, then the photo import and the first challenges after it.
+The database is on the server's shared PostgreSQL, in the namespace `databases`. Once: create it before the first deploy, from portfolio-infra, then import the photos and schedule the first challenges after it.
 
 ```bash
-kubectl --context portfolio -n swiss-time-guess create secret generic postgres --from-literal=password="$(openssl rand -base64 24)"
+(cd ../portfolio-infra && ./scripts/add-database.sh timeguess swiss-time-guess)
 kubectl --context portfolio -n swiss-time-guess create job import-photos --from=cronjob/import-photos
 kubectl --context portfolio -n swiss-time-guess create job first-run --from=cronjob/schedule-challenges
 ```
@@ -142,7 +142,7 @@ This leads to three rules:
 | Entry point | Gateway API: cloud-provider-kind on kind, Traefik on the server | Gateway and HTTPRoute |
 | Frontend | Angular | Deployment |
 | API: guesses, distances, leaderboard | Spring Boot | Deployment: 3 replicas locally, 1 online to save memory on the shared server |
-| Database, including the photos | PostgreSQL with Flyway | StatefulSet with persistent storage |
+| Database, including the photos | PostgreSQL with Flyway | StatefulSet with persistent storage: its own on kind, the server's shared one online |
 | Daily challenge | Scheduled job | CronJob |
 | Photo import from swisstopo | One-off job, started by hand | CronJob that never runs on its own |
 

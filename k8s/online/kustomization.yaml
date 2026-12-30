@@ -22,3 +22,11 @@ patches:
       - op: replace
         path: /spec/replicas
         value: 1
+  # The shared PostgreSQL lives in the namespace databases: the short name postgres would look in swiss-time-guess.
+  - target:
+      kind: ConfigMap
+      name: database
+    patch: |-
+      - op: replace
+        path: /data/DB_URL
+        value: jdbc:postgresql://postgres.databases:5432/timeguess
