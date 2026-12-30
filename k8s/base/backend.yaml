@@ -32,7 +32,7 @@ spec:
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: postgres
+                  name: database
                   key: password
           ports:
             - containerPort: 8080

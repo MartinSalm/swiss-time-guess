@@ -1,6 +1,7 @@
-# kind on the PC: images copied in with `kind load`, entry point from cloud-provider-kind.
+# kind on the PC: its own PostgreSQL, images copied in with `kind load`, entry point from cloud-provider-kind.
 resources:
   - ../base
+  - postgres.yaml
   - gateway.yaml
 images:
   - name: swiss-time-guess-backend

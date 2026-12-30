@@ -1,7 +1,6 @@
 # The game, wherever it runs. k8s/local (kind) and k8s/online (the portfolio server) add the rest.
 resources:
   - config.yaml
-  - postgres.yaml
   - backend.yaml
   - frontend.yaml
   - jobs.yaml
