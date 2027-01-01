@@ -62,8 +62,9 @@ public class GameRepository {
 				Boolean.class, challengeDate, nickname));
 	}
 
-	public void saveNickname(UUID gameId, String nickname) {
-		jdbcTemplate.update("UPDATE game SET nickname = ? WHERE id = ?", nickname, gameId);
+	public void saveNickname(UUID gameId, String nickname, boolean lutteSuisseChampion) {
+		jdbcTemplate.update("UPDATE game SET nickname = ?, lutte_suisse_champion = ? WHERE id = ?",
+				nickname, lutteSuisseChampion, gameId);
 	}
 
 	private Optional<Game> find(String gameQuery, UUID gameId) {

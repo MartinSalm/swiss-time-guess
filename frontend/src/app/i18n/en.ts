@@ -54,5 +54,6 @@ export const en = {
     player: 'Player',
     result: 'Result',
     time: 'Time',
+    champion: 'Swiss wrestling king or queen',
   },
 };

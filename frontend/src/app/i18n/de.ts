@@ -56,5 +56,6 @@ export const de: Translations = {
     player: 'Name',
     result: 'Ergebnis',
     time: 'Zeit',
+    champion: 'Schwingerkönig oder Schwingerkönigin',
   },
 };

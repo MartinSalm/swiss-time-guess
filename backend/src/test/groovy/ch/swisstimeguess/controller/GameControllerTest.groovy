@@ -144,6 +144,20 @@ class GameControllerTest extends IntegrationSpecification {
         leaderboard.size() == 1
         leaderboard[0].nickname == "Heidi"
         leaderboard[0].attempts == 2
+        leaderboard[0].lutteSuisseChampion == false
+    }
+
+    def "a Lutte suisse champion keeps the badge on the leaderboard"() {
+        given:
+        Map game = startGame()
+        guess(game.id, "Lausanne")
+
+        when:
+        sendJson(put("/api/games/$game.id/score"), [nickname: "Heidi", lutteSuisseChampion: true])
+        List leaderboard = json(perform(get("/api/challenges/$TODAY/leaderboard"))) as List
+
+        then:
+        leaderboard[0].lutteSuisseChampion == true
     }
 
     def "a lost game enters the leaderboard with its closest guess"() {
