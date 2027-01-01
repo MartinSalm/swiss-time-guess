@@ -52,7 +52,7 @@ public class GameController {
 
 	@PutMapping("/{gameId}/score")
 	public GameResponse publishScore(@PathVariable UUID gameId, @Valid @RequestBody ScoreRequest request) {
-		return toResponse(gameService.publishScore(gameId, request.nickname()));
+		return toResponse(gameService.publishScore(gameId, request.nickname(), request.isLutteSuisseChampion()));
 	}
 
 	@GetMapping("/{gameId}/photos/{position}")

@@ -12,6 +12,7 @@ public class LeaderboardRepository {
 
 	private static final String BEST_GAMES_QUERY = """
 			SELECT game.nickname,
+			       game.lutte_suisse_champion,
 			       BOOL_OR(guess.place_id = challenge.place_id) AS won,
 			       COUNT(*) AS attempts,
 			       ROUND(MIN(SQRT(POWER(guessed.easting - answer.easting, 2)
@@ -40,7 +41,8 @@ public class LeaderboardRepository {
 				row.getBoolean("won"),
 				row.getInt("attempts"),
 				row.getLong("closest_distance_km"),
-				row.getLong("duration_seconds")), challengeDate, limit);
+				row.getLong("duration_seconds"),
+				row.getBoolean("lutte_suisse_champion")), challengeDate, limit);
 	}
 
 }

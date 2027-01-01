@@ -68,7 +68,7 @@ public class GameService {
 	}
 
 	@Transactional
-	public Game publishScore(UUID gameId, String nickname) {
+	public Game publishScore(UUID gameId, String nickname, boolean lutteSuisseChampion) {
 		Game game = findForUpdate(gameId);
 		if (!game.isOver()) {
 			throw new GameRuleException("Only a finished game enters the leaderboard");
@@ -80,7 +80,7 @@ public class GameService {
 		if (gameRepository.isNicknameTaken(game.challengeDate(), strippedNickname)) {
 			throw new NicknameTakenException(strippedNickname);
 		}
-		gameRepository.saveNickname(gameId, strippedNickname);
+		gameRepository.saveNickname(gameId, strippedNickname, lutteSuisseChampion);
 		return find(gameId);
 	}
 
