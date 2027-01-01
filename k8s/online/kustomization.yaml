@@ -7,10 +7,10 @@ resources:
 images:
   - name: swiss-time-guess-backend
     newName: ghcr.io/martinsalm/swiss-time-guess-backend
-    newTag: 6e0491021b6dd0fc6db8227e7b9160017879cbc6
+    newTag: dce451bc36df5e59ea2223c1b51dcdfe89ddd516
   - name: swiss-time-guess-frontend
     newName: ghcr.io/martinsalm/swiss-time-guess-frontend
-    newTag: 6e0491021b6dd0fc6db8227e7b9160017879cbc6
+    newTag: dce451bc36df5e59ea2223c1b51dcdfe89ddd516
 patches:
   # One copy saves ~180 MiB on the shared server. Updates still don't interrupt the game: the default rolling
   # update starts the new copy and stops the old one only once the new one is ready. A crash means about a minute
